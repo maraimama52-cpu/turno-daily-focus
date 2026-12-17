@@ -21,3 +21,20 @@
 
 /* Turno v0.4 identity, richer analytics and reminder controls */
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}.brand img{width:38px;height:38px;border-radius:11px;display:block;box-shadow:0 5px 14px #1c8eaa33}.brand b{display:none}.mobile .brand img{width:34px;height:34px}.barfill{background:linear-gradient(180deg,color-mix(in srgb,var(--bar-color) 65%,white),var(--bar-color))}.area-line em{background:var(--area-color)}.reminder-row{display:flex;align-items:center;gap:10px;margin:9px 0;color:var(--ink);font-size:11px}.reminder-row input{width:18px;height:18px;accent-color:#21a99d}.settings-card input[type=time]{max-width:190px}
+
+/* Turno v0.5: custom timer inputs and monthly chart fit on phones */
+html{overflow-x:hidden}
+main,.view,.chart-card,.bottom-analytics>*,.analytics-stats>*{min-width:0}
+.chart-card{overflow:hidden}
+.chart{min-width:0;overflow:hidden}
+.barcol{min-width:0}
+.barcol small{min-height:10px;line-height:10px}
+.chart.dense{gap:2px;justify-content:stretch}
+.chart.dense .barbg{width:100%;max-width:14px;border-radius:4px 4px 2px 2px}
+.chart.dense .barfill{border-radius:4px 4px 2px 2px}
+.chart.dense .barcol small{font-size:8px;white-space:nowrap}
+.custom-times{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.custom-times label{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 11px;font-size:10px;color:#777}
+.custom-times input{width:56px;border:0;border-bottom:2px solid var(--purple);border-radius:0;padding:4px 2px;text-align:center;font:700 15px Inter,sans-serif;color:var(--ink);background:transparent;outline:none;-moz-appearance:textfield}
+.custom-times input::-webkit-outer-spin-button,.custom-times input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.custom-times small{font-size:9px;color:var(--muted)}

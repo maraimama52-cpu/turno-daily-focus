@@ -1,4 +1,4 @@
-# Turno: Daily Focus — v0.4
+# Turno: Daily Focus — v0.5
 
 A bilingual Arabic/English focus and life-balance PWA prototype.
 
@@ -10,6 +10,13 @@ Serve this folder from `localhost` (recommended) or deploy it to an HTTPS static
 2. Open the site in a supported browser.
 3. Use the browser's Install / Add to Home Screen option.
 4. Allow notifications only if you want session-end and daily reminder alerts.
+
+## v0.5 changes
+- Focus screen: type any focus length (1–180 min) and break length (1–60 min) directly, without opening Settings. Values are saved and mirrored in Settings.
+- The break now starts automatically when a focus session ends, as in Pomodoro. After every fourth session of the day the long break is used. After a break the app returns to a ready focus session.
+- Louder completion alert for both focus end and break end (compressed multi-tone chime, vibration where supported, notification for break end).
+- Monthly analytics fixed on phones (no horizontal overflow, real month length, compact labels).
+- Service-worker cache bumped to turno-v05 so the update is picked up. Logo and everything else unchanged.
 
 ## v0.4 improvements
 - Replaced the text-only brand mark with a visible Turno SVG logo in the desktop sidebar and mobile header.
