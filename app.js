@@ -170,13 +170,9 @@ function setupDhikr(){ $('morningDhikrEnabled').checked=!!S.dhikr.morning;$('eve
 $('enableDhikrNotifications').onclick=async()=>{if(!('Notification'in window)){toast('المتصفح لا يدعم الإشعارات.');return}let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();toast(p==='granted'?'تم تفعيل إذن الإشعارات.':'لم يتم منح إذن الإشعارات.')};
 function dhikrReminderCheck(){if(!('Notification'in window)||Notification.permission!=='granted')return;let d=new Date(),date=d.toLocaleDateString('en-CA'),time=d.toTimeString().slice(0,5);[['morning','morningTime','lastMorning','أذكار الصباح','حان وقت أذكار الصباح. افتح Turno لقراءتها.'],['evening','eveningTime','lastEvening','أذكار المساء','حان وقت أذكار المساء. افتح Turno لقراءتها.']].forEach(([enabled,timeKey,last,title,body])=>{if(S.dhikr[enabled]&&time>=S.dhikr[timeKey]&&S.dhikr[last]!==date){try{playChime();let opts={body,icon:'./icon-192.webp',tag:'turno-dhikr-'+enabled+'-'+date,data:{view:'dhikr',kind:enabled}};if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts));else new Notification(title,opts);S.dhikr[last]=date;save()}catch(e){}}})}
 setInterval(dhikrReminderCheck,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dhikrReminderCheck()});
-// Focus ambience v2.8: use the actual app bundle location and native network media delivery.
-// Resolve sound files from the actual app.js location, not the current page URL.
-// This avoids broken relative paths when the PWA is opened on nested routes.
-const appAssetBase=(()=>{
-  const script=[...document.scripts].find(x=>/(^|\/)app\.js(?:[?#]|$)/i.test(x.src));
-  return script?.src ? new URL('./',script.src) : new URL('./',location.href);
-})();
+// Focus ambience v2.6: stable media element, absolute app-relative URLs and clear diagnostics.
+// The same bundled library recording is used for both library presets when no separate
+// university-library recording is supplied in the distribution.
 const ambience={audio:new Audio(),running:false,kind:'off',objectUrl:null};
 ambience.audio.preload='auto';
 ambience.audio.loop=true;
@@ -205,7 +201,7 @@ async function startAmbience(){
   try{
     // Reset the persistent element, then assign a URL resolved from the app's actual
     // deployment location (works from a domain root, subfolder and installed PWA).
-    a.pause();a.currentTime=0;a.src=new URL(file,appAssetBase).href+'?v=2.9';
+    a.pause();a.currentTime=0;a.src=new URL(file,document.baseURI).href;
     a.loop=true;a.preload='auto';a.volume=Math.max(0,Math.min(100,Number($('soundscapeVolume').value)))/100;
     a.load();
     const playPromise=a.play();
@@ -216,9 +212,8 @@ async function startAmbience(){
     ambience.running=false;ambience.kind='off';
     try{a.pause();a.currentTime=0;}catch(_){}
     const code=e?.name||'';
-    const mediaCode=a.error?.code||0;
-    const message=code==='NotSupportedError' || mediaCode===4
-      ?(lang==='ar'?'تعذر قراءة ملف الصوت من مسار التطبيق. تحقق من رفع مجلد audio بجانب app.js و index.html.':'The audio file could not be read from the app path. Ensure the audio folder is uploaded beside app.js and index.html.')
+    const message=code==='NotSupportedError'
+      ?(lang==='ar'?'صيغة ملف الصوت غير قابلة للتشغيل على هذا الجهاز.':'This device cannot play this audio file.')
       :(lang==='ar'?'تعذر بدء المقطع الصوتي. أعد المحاولة من زر التشغيل.':'The audio could not be started. Please try the play button again.');
     toast(message);
     $('soundscapeToggle').dataset.playing='false';$('soundscapeToggle').textContent=lang==='ar'?'تشغيل الصوت':'Play sound';
