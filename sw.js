@@ -1,15 +1,44 @@
-const CACHE='turno-v2-6';
-const CORE=['./','./index.html','./styles.css','./app.js','./icon.svg','./icon-192.webp','./icon-512.webp','./icon-180.png','./manifest.webmanifest','./audio/rain.mp3','./audio/forest.mp3','./audio/public-library.mp3','./audio/university-library.mp3'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>null)))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  const req=e.request;
-  if(req.method!=='GET')return;
-  // Serve the pre-cached full ambience file for media/range requests as well.
-  // Returning the complete 200 response is supported by the media element and keeps
-  // installed copies playable when the device is temporarily offline.
-  if(req.url.includes('/audio/')){e.respondWith(caches.match(req.url).then(cached=>cached||fetch(req)));return;}
-  if(req.headers.has('range'))return;
-  e.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(res=>{if(res.ok&&res.type==='basic'){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy))}return res}).catch(()=>caches.match('./index.html'))));
+const CACHE='turno-v2-8';
+const CORE=['./','./index.html','./styles.css','./app.js','./icon.svg','./icon-192.webp','./icon-512.webp','./icon-180.png','./manifest.webmanifest'];
+self.addEventListener('install',event=>event.waitUntil(
+  caches.open(CACHE)
+    .then(cache=>Promise.all(CORE.map(url=>cache.add(url).catch(()=>null))))
+    .then(()=>self.skipWaiting())
+));
+self.addEventListener('activate',event=>event.waitUntil(
+  caches.keys()
+    .then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))
+    .then(()=>self.clients.claim())
+));
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET')return;
+  const url=new URL(request.url);
+  // Do not intercept media. Let Android/Chrome use its native HTTP media pipeline
+  // and the hosting server's real Content-Type and byte-range implementation.
+  if(url.pathname.includes('/audio/'))return;
+  if(request.headers.has('range'))return;
+  event.respondWith(
+    caches.match(request).then(cached=>cached||fetch(request).then(response=>{
+      if(response.ok&&response.type==='basic'){
+        const copy=response.clone();
+        caches.open(CACHE).then(cache=>cache.put(request,copy));
+      }
+      return response;
+    }).catch(()=>caches.match('./index.html')))
+  );
 });
-self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const wins=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const w of wins){if('focus'in w){await w.focus();w.postMessage({type:'turno-open-dhikr',kind:event.notification.data?.kind||'morning'});return}}if(self.clients.openWindow)await self.clients.openWindow('./?view=dhikr')})())});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const client of windows){
+      if('focus'in client){
+        await client.focus();
+        client.postMessage({type:'turno-open-dhikr',kind:event.notification.data?.kind||'morning'});
+        return;
+      }
+    }
+    if(self.clients.openWindow)await self.clients.openWindow('./?view=dhikr');
+  })());
+});

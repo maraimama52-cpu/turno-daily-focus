@@ -1,24 +1,26 @@
-Turno: Daily Focus - v2.6 build notes
+Turno v2.8 - Android audio delivery fix
 
-WHAT CHANGED
-- Adhkar: each dhikr has its own counter and progress bar. Istighfar, hawqala and salawat have 100-count targets. Progress is saved per day and resets when a new day starts. Each dhikr has a reset button.
-- Focus ambience: stable persistent audio player, app-relative audio URLs, looping playback, volume control and clearer playback diagnostics. Both library presets are included and playable.
-- Removed the old "noise" and "study room" options.
-- Alert tones remain: energetic, encouraging, calm (synthesized, no music).
-- - Service worker cache updated to turno-v2-6 and preloads the four ambience tracks during installation.
-- iOS home-screen icon is now a PNG (apple-touch-icon).
-- Manifest is Arabic and right-to-left.
-- Logo unchanged.
+IMPORTANT AUDIO CHANGE
+- The previous build re-encoded the supplied tracks, but the Android screenshot still reported an unsupported media format.
+- v2.8 removes the custom Service Worker audio/Range response handler entirely. Android Chrome now requests MP3 files through its native media/network pipeline.
+- Audio URLs are resolved relative to the actual app.js location, which is safer for apps hosted in subfolders or launched from nested routes.
+- The app keeps the existing MP3 recordings and alert tones. The four MP3 files remain beside index.html in the audio folder.
 
-INSTALLATION
-1. Back up your previous Turno folder.
-2. Replace the app files with the contents of this package. Keep the audio folder beside index.html.
-3. Host over HTTPS (or localhost), then reopen the app.
+DEPLOYMENT
+1. Upload the CONTENTS of this folder to the same directory where index.html and app.js are served. Do not upload the folder as an extra nested directory unless you also change the app URL to that directory.
+2. Confirm that the deployed structure is:
+   index.html
+   app.js
+   styles.css
+   sw.js
+   audio/rain.mp3
+   audio/forest.mp3
+   audio/public-library.mp3
+   audio/university-library.mp3
+3. Replace all previous files, especially sw.js and app.js. Keep the same app URL.
+4. Open the app online once and wait for it to load the new version. Then close and reopen it.
 
-BEFORE PUBLISHING
-- The supplied v2.5 archive did not contain a separate university-library recording. To ensure that preset works immediately, v2.6 includes a playable fallback copy of the supplied public-library recording under audio/university-library.mp3. Replace it later only if you have a distinct licensed university-library recording.
-- Check the license of each audio file. Only publish sounds you own or that are licensed for redistribution (for example CC0 or CC-BY with attribution).
-- Test the audio loops on a phone. Seams in short loops can be audible.
+DIAGNOSTIC NOTE
+If audio still fails after this build, the hosting server is likely returning a 404/HTML page for the MP3 URL, or the old app files are still being served. The error message now points to the required folder placement rather than asking the user to change browser settings.
 
-KNOWN LIMITS (unchanged)
-- Reminders work only while the app or browser is open. Reliable reminders after closing the app need a push service.
+Existing user data is stored locally and is not intentionally reset by this update.
