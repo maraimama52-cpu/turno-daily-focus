@@ -1,4 +1,4 @@
-const CACHE='turno-v2-8';
+const CACHE='turno-v2-9';
 const CORE=['./','./index.html','./styles.css','./app.js','./icon.svg','./icon-192.webp','./icon-512.webp','./icon-180.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(CACHE)

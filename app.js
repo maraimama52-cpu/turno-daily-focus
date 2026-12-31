@@ -171,8 +171,6 @@ $('enableDhikrNotifications').onclick=async()=>{if(!('Notification'in window)){t
 function dhikrReminderCheck(){if(!('Notification'in window)||Notification.permission!=='granted')return;let d=new Date(),date=d.toLocaleDateString('en-CA'),time=d.toTimeString().slice(0,5);[['morning','morningTime','lastMorning','أذكار الصباح','حان وقت أذكار الصباح. افتح Turno لقراءتها.'],['evening','eveningTime','lastEvening','أذكار المساء','حان وقت أذكار المساء. افتح Turno لقراءتها.']].forEach(([enabled,timeKey,last,title,body])=>{if(S.dhikr[enabled]&&time>=S.dhikr[timeKey]&&S.dhikr[last]!==date){try{playChime();let opts={body,icon:'./icon-192.webp',tag:'turno-dhikr-'+enabled+'-'+date,data:{view:'dhikr',kind:enabled}};if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts));else new Notification(title,opts);S.dhikr[last]=date;save()}catch(e){}}})}
 setInterval(dhikrReminderCheck,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dhikrReminderCheck()});
 // Focus ambience v2.8: use the actual app bundle location and native network media delivery.
-// The same bundled library recording is used for both library presets when no separate
-// university-library recording is supplied in the distribution.
 // Resolve sound files from the actual app.js location, not the current page URL.
 // This avoids broken relative paths when the PWA is opened on nested routes.
 const appAssetBase=(()=>{
@@ -196,7 +194,7 @@ const ambienceFiles={
   rain:'audio/rain.mp3',
   forest:'audio/forest.mp3',
   'public-library':'audio/public-library.mp3',
-  'university-library':'audio/public-library.mp3'
+  'university-library':'audio/university-library.mp3'
 };
 async function startAmbience(){
   const kind=$('soundscape').value;
@@ -207,7 +205,7 @@ async function startAmbience(){
   try{
     // Reset the persistent element, then assign a URL resolved from the app's actual
     // deployment location (works from a domain root, subfolder and installed PWA).
-    a.pause();a.currentTime=0;a.src=new URL(file,appAssetBase).href+'?v=2.8';
+    a.pause();a.currentTime=0;a.src=new URL(file,appAssetBase).href+'?v=2.9';
     a.loop=true;a.preload='auto';a.volume=Math.max(0,Math.min(100,Number($('soundscapeVolume').value)))/100;
     a.load();
     const playPromise=a.play();
